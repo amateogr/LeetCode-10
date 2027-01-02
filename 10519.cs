@@ -1,31 +1,38 @@
 public class Solution
 {
-    private readonly int m;
     private readonly int n;
-    private readonly Dictionary<int, int> map;
-    private readonly Random rng;
+    private readonly int capacity;
+    private readonly Random rng = new Random();
+    private Dictionary<int, int> map;
     private int total;
 
     public Solution(int m, int n)
     {
-        this.m = m;
         this.n = n;
-        this.total = m * n;
-        this.map = new Dictionary<int, int>();
-        this.rng = new Random();
+        this.capacity = m * n;
+        this.total = this.capacity;
     }
 
     public int[] Flip()
     {
-        int r = rng.Next(total--);
+        int r = rng.Next(total);
+        total--;
+        map ??= new Dictionary<int, int>();
+
         int x = map.TryGetValue(r, out int mappedR) ? mappedR : r;
-        map[r] = map.TryGetValue(total, out int mappedLast) ? mappedLast : total;
+
+        if (r != total)
+        {
+            map[r] = map.TryGetValue(total, out int mappedTotal) ? mappedTotal : total;
+        }
+
+        map.Remove(total);
         return new int[] { x / n, x % n };
     }
 
     public void Reset()
     {
-        total = m * n;
-        map.Clear();
+        total = capacity;
+        map?.Clear();
     }
 }
